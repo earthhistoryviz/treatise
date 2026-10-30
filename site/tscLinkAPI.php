@@ -203,7 +203,7 @@ try {
 
     try {
         $datapackPhylum = $responseDecoded['datapackTitle'];
-        $tsconlineUrl = "https://tsconline.timescalecreator.org/generate-external-chart?"
+        $tsconlineUrl = "https://tsconline.timescalecreator.org/generate-external-chart?" 
         . "datapackTitle=" . urlencode($datapackPhylum)
         . "&chartConfig=Internal"
         . "&baseVal=" . urlencode($oldestTime)

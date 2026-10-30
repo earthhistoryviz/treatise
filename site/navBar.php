@@ -4,8 +4,8 @@ if ($_SESSION["loggedIn"]) {
 } else { ?>
     <div class="topnav">
       <div class="country-logo">
-        <a href="https://treatise.geolex.org/"><img src="/noun_Earth_2199992.svg" alt="Logo" style="height: auto; max-height: 45px;"></a>
-        <h5 class="region-name">Treatise</h5>
+        <img src="/noun_Earth_2199992.svg" alt="Logo" style="height: auto; max-height: 45px;">
+        <h5 class="region-name"><a href="https://treatise.geolex.org/" style="color: orange; text-decoration: none;">Treatise</a></h5>
       </div>
       <a href="index.php">Home</a>
       <a href="plotOrderDiversity.php">Plot Diversity Curves</a>

@@ -1,52 +1,62 @@
-FROM mattrayner/lamp:latest-1804
+FROM mattrayner/lamp:latest-2204-php8.5
+
+USER root
 
 # Cleanup
 RUN rm -rf build 
 
-# Install necessary system tools and libraries
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends --allow-downgrades \
-    python3 python3-pip gmt gmt-dcw gmt-gshhg ghostscript cmake \
-    libnetcdf-dev libnetcdff-dev curl \
-    libssl1.1 libssl-dev libmysqlclient-dev libpcre3=2:8.39-9ubuntu0.1 libxml2=2.9.4+dfsg1-6.1ubuntu1.9 \
-    libdap-dev libpcre3-dev libxerces-c-dev libxml2-dev \
+# Install necessary system tools and libraries for Ubuntu 22.04
+RUN mkdir -p /var/lib/apt/lists/partial && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    python3 python3-pip python3-dev build-essential gmt gmt-dcw gmt-gshhg ghostscript cmake \
+    libnetcdf-dev libnetcdff-dev curl wget \
+    libssl-dev default-libmysqlclient-dev libpcre3 libpcre3-dev libxml2 libxml2-dev \
+    libdap-dev libxerces-c-dev \
     graphicsmagick python3-sphinx ffmpeg software-properties-common && \
+    pip3 install --upgrade pip setuptools wheel && \
     pip3 install mammoth && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Add repository for GDAL and install
-RUN add-apt-repository ppa:ubuntugis/ppa && apt-get update && \
-    apt-get install -y --no-install-recommends gdal-bin=2.2.3+dfsg-2 libgdal20=2.2.3+dfsg-2 libgdal-dev=2.2.3+dfsg-2 \
-    libgdal-java=2.2.3+dfsg-2 gdal-data=2.2.3+dfsg-2 python3-gdal=2.2.3+dfsg-2 && \
+# Install GDAL (standard Ubuntu 22.04 packages)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    gdal-bin libgdal-dev gdal-data python3-gdal && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Install GMT
+# Install GMT from source
 RUN wget https://github.com/GenericMappingTools/gmt/releases/download/6.1.1/gmt-6.1.1-src.tar.gz && \
-	tar -xvzf gmt-6.1.1-src.tar.gz && \
-	mkdir gmt-6.1.1/build && \
-	apt-get update && apt-get install -y build-essential && \
-	cd gmt-6.1.1/build && cmake .. && cmake --build . && cmake --build . --target install 
+    tar -xvzf gmt-6.1.1-src.tar.gz && \
+    mkdir gmt-6.1.1/build && \
+    apt-get update && apt-get install -y build-essential && \
+    cd gmt-6.1.1/build && cmake .. && cmake --build . && cmake --build . --target install && \
+    cd / && rm -rf gmt-6.1.1*
 
 # Set path for PyGmt
-ENV GMT_LIBRARY_PATH /usr/local/lib
+ENV GMT_LIBRARY_PATH=/usr/local/lib
 
-# Install PyGMT and dependencies
-RUN apt-get install -y python3-dev && \
-	pip3 install --upgrade setuptools && \
-    pip3 install numpy==1.15.4 Cython && \
-    pip3 install netCDF4 cftime && \
-    pip3 install pygmt==0.3.0
+# Install PyGMT, PyGplates, and Python scientific dependencies
+RUN pip3 install numpy Cython netCDF4 cftime pygmt pygplates matplotlib mysql-connector-python
 
-# Install PyGplates
-RUN wget -O pygplates-src.deb https://sourceforge.net/projects/gplates/files/pygplates/beta-revision-28/ubuntu/pygplates-py3-ubuntu-bionic_2.2_1_amd64.deb/download && \
-	apt-get install -y ./pygplates-src.deb
+# Configure Apache to listen on port 80 as non-root user lamp
+RUN setcap 'cap_net_bind_service=+ep' /usr/sbin/apache2 && \
+    sed -i 's/Listen 8080/Listen 80/' /etc/apache2/ports.conf && \
+    sed -i 's/<VirtualHost \*:8080>/<VirtualHost \*:80>/' /etc/apache2/sites-available/docker-lamp.conf
+
+# Add /app to PHP include path
+RUN echo 'include_path = ".:/app"' > /opt/php/etc/conf.d/99-include-path.ini
+
+# Unlock root MySQL account with empty password and create myDB for backward compatibility
+RUN sed -i "s/ALTER USER 'root'@'localhost' ACCOUNT LOCK;/ALTER USER 'root'@'localhost' IDENTIFIED BY '' ACCOUNT UNLOCK; GRANT ALL PRIVILEGES ON *.* TO 'root'@'localhost' WITH GRANT OPTION; CREATE DATABASE IF NOT EXISTS myDB;/g" /usr/local/bin/mysql-init
 
 # Configure GMT permissions
-RUN mkdir /.gmt && chown -R www-data /.gmt
+RUN mkdir /.gmt && chown -R lamp:lamp /.gmt
 
 # Enable .htaccess Overrides
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
+
+USER lamp
 
 CMD ["/run.sh"]

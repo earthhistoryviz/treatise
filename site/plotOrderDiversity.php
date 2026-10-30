@@ -37,20 +37,24 @@
     // Get selected grouping type from form submission, default is 'Class'
     $selectedGroupingType = isset($_GET['groupingType']) ? $_GET['groupingType'] : 'Class';
     if (!in_array($selectedGroupingType, $groupingTypes)) {
-        $selectedGroupingType = $groupingTypes[0];
+        $selectedGroupingType = !empty($groupingTypes) ? $groupingTypes[0] : 'Class';
     }
 
     // Fetch available groupings (either Class or Order) from database based on selected grouping type
     $allGroupings = [];
-    $sqlGrouping = "SELECT DISTINCT `$selectedGroupingType` FROM fossil 
-    WHERE `$selectedGroupingType` IS NOT NULL 
-    AND `$selectedGroupingType` != '' 
-    AND `$selectedGroupingType` != 'None'";
-    $resultGrouping = $conn->query($sqlGrouping);
-    while ($row = $resultGrouping->fetch_assoc()) {
-        $val = $row[$selectedGroupingType];
-        if (!empty($val) && $val !== 'None') {
-            $allGroupings[] = $val;
+    if (!empty($groupingTypes) && !empty($selectedGroupingType)) {
+        $sqlGrouping = "SELECT DISTINCT `$selectedGroupingType` FROM fossil 
+        WHERE `$selectedGroupingType` IS NOT NULL 
+        AND `$selectedGroupingType` != '' 
+        AND `$selectedGroupingType` != 'None'";
+        $resultGrouping = $conn->query($sqlGrouping);
+        if ($resultGrouping) {
+            while ($row = $resultGrouping->fetch_assoc()) {
+                $val = $row[$selectedGroupingType];
+                if (!empty($val) && $val !== 'None') {
+                    $allGroupings[] = $val;
+                }
+            }
         }
     }
     sort($allGroupings);
@@ -116,8 +120,8 @@
                 'Subclass' => 'subclassfilter',
                 'Order' => 'orderfilter'
             ];
-            $filterType = $filterMap[$selectedGroupingType];
-            $apiUrl = "https://{$_SERVER['HTTP_HOST']}.treatise.geolex.org/searchAPI.php?$filterType=" . urlencode($currentGrouping);
+            $filterType = $filterMap[$selectedGroupingType] ?? 'classfilter';
+            $apiUrl = "http://localhost/searchAPI.php?$filterType=" . urlencode($currentGrouping);
             $response = file_get_contents($apiUrl);
             $data = json_decode($response, true)["data"];
 
