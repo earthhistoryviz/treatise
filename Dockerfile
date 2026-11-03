@@ -38,15 +38,22 @@ RUN wget https://github.com/GenericMappingTools/gmt/releases/download/6.1.1/gmt-
 ENV GMT_LIBRARY_PATH=/usr/local/lib
 
 # Install PyGMT, PyGplates, and Python scientific dependencies
-RUN pip3 install numpy Cython netCDF4 cftime pygmt pygplates matplotlib mysql-connector-python
+RUN pip3 install numpy Cython netCDF4 cftime pygmt pygplates matplotlib mysql-connector-python openpyxl
+
+# Set matplotlib config directory to a writable location
+ENV MPLCONFIGDIR=/tmp/matplotlib
 
 # Configure Apache to listen on port 80 as non-root user lamp
 RUN setcap 'cap_net_bind_service=+ep' /usr/sbin/apache2 && \
     sed -i 's/Listen 8080/Listen 80/' /etc/apache2/ports.conf && \
     sed -i 's/<VirtualHost \*:8080>/<VirtualHost \*:80>/' /etc/apache2/sites-available/docker-lamp.conf
 
-# Add /app to PHP include path
-RUN echo 'include_path = ".:/app"' > /opt/php/etc/conf.d/99-include-path.ini
+# Add /app to PHP include path and increase upload/execution limits
+RUN echo 'include_path = ".:/app"' > /opt/php/etc/conf.d/99-include-path.ini && \
+    printf 'upload_max_filesize = 64M\npost_max_size = 64M\nmax_execution_time = 600\nmemory_limit = 512M\n' > /opt/php/etc/conf.d/90-treatise-limits.ini
+
+# Optimize MySQL memory usage (disable performance_schema and cap buffer pool to 32M)
+RUN sed -i '/innodb-use-native-aio/a performance_schema = 0\ninnodb_buffer_pool_size = 32M' /run.sh
 
 # Unlock root MySQL account with empty password and create myDB for backward compatibility
 RUN sed -i "s/ALTER USER 'root'@'localhost' ACCOUNT LOCK;/ALTER USER 'root'@'localhost' IDENTIFIED BY '' ACCOUNT UNLOCK; GRANT ALL PRIVILEGES ON *.* TO 'root'@'localhost' WITH GRANT OPTION; CREATE DATABASE IF NOT EXISTS myDB;/g" /usr/local/bin/mysql-init

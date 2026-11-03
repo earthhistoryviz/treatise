@@ -1,5 +1,7 @@
 <link rel="stylesheet" type="text/css" href="style.css"/>
 <?php
+set_time_limit(0);
+ini_set('memory_limit', '1024M');
 include_once("adminDash.php");
 include_once("TimescaleLib.php");
 include_once("uploadImage.php");
@@ -232,7 +234,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["upfile"])) {
                                     continue;
                                 }
 
-                                $image = file_get_contents($imageLinks[$i]);
+                                $ctx = stream_context_create([
+                                    'http' => ['timeout' => 15, 'ignore_errors' => true],
+                                    'ssl' => ['verify_peer' => false, 'verify_peer_name' => false]
+                                ]);
+                                $image = @file_get_contents($imageLinks[$i], false, $ctx);
                                 if ($image === false) {
                                     echo "<br>Failed to fetch image from $imageLinks[$i]";
                                     continue;
@@ -350,15 +356,15 @@ function standardizeGeologicalStage($stage, $geologicalStages)
     if (isset($geologicalStages[$reversed])) {
         return $reversed;
     }
-    $permutations = [
-      $parts[0] . ' ' . $parts[1] . ' ' . $parts[2],
-      $parts[0] . ' ' . $parts[2] . ' ' . $parts[1],
-      $parts[1] . ' ' . $parts[0] . ' ' . $parts[2],
-      $parts[1] . ' ' . $parts[2] . ' ' . $parts[0],
-      $parts[2] . ' ' . $parts[0] . ' ' . $parts[1],
-      $parts[2] . ' ' . $parts[1] . ' ' . $parts[0],
-    ];
-    if (count($parts) > 2) {
+    if (count($parts) >= 3) {
+        $permutations = [
+          $parts[0] . ' ' . $parts[1] . ' ' . $parts[2],
+          $parts[0] . ' ' . $parts[2] . ' ' . $parts[1],
+          $parts[1] . ' ' . $parts[0] . ' ' . $parts[2],
+          $parts[1] . ' ' . $parts[2] . ' ' . $parts[0],
+          $parts[2] . ' ' . $parts[0] . ' ' . $parts[1],
+          $parts[2] . ' ' . $parts[1] . ' ' . $parts[0],
+        ];
         foreach ($permutations as $permutation) {
             if (isset($geologicalStages[$permutation])) {
                 return $permutation;

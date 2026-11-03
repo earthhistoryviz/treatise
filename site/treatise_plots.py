@@ -1,3 +1,5 @@
+import os
+os.environ.setdefault('MPLCONFIGDIR', '/tmp/matplotlib')
 import mysql.connector
 import pandas as pd
 import matplotlib.pyplot as plt
