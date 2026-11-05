@@ -16,6 +16,7 @@ if ($conn->connect_error) {
 } else {
     //echo '<pre>'.'successfully linked to Database'.'</pre>';
 }
+$conn->set_charset("utf8mb4");
 
 $query = "SHOW COLUMNS FROM fossil";
 $result = $conn->query($query);

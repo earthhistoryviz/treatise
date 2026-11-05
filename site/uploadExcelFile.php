@@ -2,6 +2,7 @@
 <?php
 set_time_limit(0);
 ini_set('memory_limit', '1024M');
+mysqli_report(MYSQLI_REPORT_OFF);
 include_once("adminDash.php");
 include_once("TimescaleLib.php");
 include_once("uploadImage.php");
@@ -226,6 +227,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["upfile"])) {
                                 $caption = $figureCaptions[$i] ?? "figure_$i";
                                 
                                 $cleanCaption = normalizeCaption($caption);
+                                if (strlen($cleanCaption) > 100) {
+                                    $cleanCaption = substr($cleanCaption, 0, 100) . "_" . $i;
+                                }
                                 $imageFileName = $genera . "_" . $cleanCaption . ".jpg";
                                 $imagePath = $imageFolderPath . $imageFileName;
 
