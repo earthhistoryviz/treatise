@@ -39,7 +39,7 @@
   $auth = $_SESSION["loggedIn"];
   include_once("generalSearchBar.php");
   $genera = $_GET["genera"];
-  $url = "http://localhost/searchAPI.php?searchquery=".urlencode($genera);
+  $url = "http://localhost/searchAPI.php?site=".urlencode(getSiteName())."&searchquery=".urlencode($genera);
   $raw = file_get_contents($url);
   $fossilData = json_decode($raw, true)["data"][urldecode($genera)];
 
@@ -328,14 +328,15 @@ function eliminateParagraphs($str) {
 function displayImage($type, $genera) {
   global $auth;
 
-  $directoryPath = "/app/uploads/$genera/$type";
-  $imagePattern = $directoryPath . "/*.{jpg,png,gif}";
+  require_once __DIR__ . '/multiSiteHelper.php';
+  $directoryPath = getSiteAssetPath("uploads/$genera/$type");
+  $imagePattern = $directoryPath . "/*.{jpg,png,gif,JPG,PNG,GIF}";
   $images = glob($imagePattern, GLOB_BRACE);
   if (!empty($images)) {
     echo '<br>';
     foreach ($images as $imagePath) {
       $imageName = basename($imagePath);
-      $imageUrl = "./uploads/" . htmlspecialchars($genera) . '/' . htmlspecialchars($type) . '/' . htmlspecialchars($imageName);
+      $imageUrl = getSiteAssetUrl("uploads/" . $genera . '/' . $type . '/' . $imageName);
       echo '<a href="' . $imageUrl . '" target="_blank"><img style="max-width: 200px; max-height: 200px;" src="' . $imageUrl . '" alt="Fossil Image"></a>';
       if ($auth) {
         echo '<button class="btn btn-danger delete-image" style="display: none;" data-id="' . htmlspecialchars($imageName) . '">Delete Image</button>';

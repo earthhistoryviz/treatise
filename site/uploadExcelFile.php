@@ -14,13 +14,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["upfile"])) {
         $file_tmp_name = $file["tmp_name"];
         $file_size = $file["size"];
         $file_type = $file["type"];
-        $upload_directory = "/app/uploads/";
+        require_once __DIR__ . '/multiSiteHelper.php';
+        $upload_directory = getSiteAssetPath("uploads/", true) . '/';
         $destination = $upload_directory . $file_name;
         if (move_uploaded_file($file_tmp_name, $destination)) {
             echo "File uploaded successfully. File name: " . $file_name;
             $xlsx = SimpleXLSX::parse($destination);
             echo "Using lookup table with file name: MasterRegionalStageBivalveTweaks9Nov2025.xlsx";
-            $geologicalStages = parseGeologicalStages("./uploads/MasterRegionalStageBivalveTweaks9Nov2025.xlsx");
+            $geologicalStages = parseGeologicalStages(getSiteAssetPath("uploads/MasterRegionalStageBivalveTweaks9Nov2025.xlsx"));
             $columns = [];
             if ($xlsx === false) {
                 echo "<br>Can't open excel file.";
@@ -335,8 +336,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["upfile"])) {
 }
 echo "</div>";
 
-$siteName = ucfirst(strtolower($_SERVER['SERVER_NAME']));
-exec("python3 treatise_plots.py " . escapeshellarg($siteName), $output, $error);
+$siteName = ucfirst(strtolower(getSiteName()));
+$dbName = getSiteDbName();
+$plotsDir = getSiteAssetPath("", true);
+exec("python3 treatise_plots.py " . escapeshellarg($siteName) . " " . escapeshellarg($dbName) . " " . escapeshellarg($plotsDir), $output, $error);
 
 function normalizeCaption($caption) {
     // Lowercase, remove parentheses and periods, and convert non-alphanum to underscores

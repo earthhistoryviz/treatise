@@ -1,10 +1,17 @@
 <?php
-if ($_SESSION["loggedIn"]) {
+require_once __DIR__ . '/multiSiteHelper.php';
+$siteOverrideNav = getSiteOverrideFile("navBar.php");
+if ($siteOverrideNav) {
+    include($siteOverrideNav);
+    return;
+}
+
+if (!empty($_SESSION["loggedIn"])) {
     include("adminDash.php");
 } else { ?>
     <div class="topnav">
       <div class="country-logo">
-        <img src="/noun_Earth_2199992.svg" alt="Logo" style="height: auto; max-height: 45px;">
+        <img src="<?= getSiteAssetUrl('noun_Earth_2199992.svg') ?>" alt="Logo" style="height: auto; max-height: 45px;">
         <h5 class="region-name"><a href="https://treatise.geolex.org/" style="color: orange; text-decoration: none;">Treatise</a></h5>
       </div>
       <a href="index.php">Home</a>

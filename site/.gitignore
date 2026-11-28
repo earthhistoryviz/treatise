@@ -1,0 +1,8 @@
+# Exclude heavy binaries, user uploads, and generated plots
+multi-site/*/uploads/
+multi-site/*/*.pdf
+multi-site/*/*.xlsx
+multi-site/*/*.csv
+multi-site/*/*.png
+multi-site/*/*.jpg
+multi-site/*/*.jpeg

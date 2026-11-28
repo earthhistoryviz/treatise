@@ -71,58 +71,79 @@
         <p>Search the Treatise fossil dataset through the API. Each phylum is hosted on its own subsite and must be queried independently.</p>
         <div class="accordion" id="treatiseAPIAccordion" style="width: 80%; text-align: left;">
             <div class="accordion-item">
-                <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIEndpoint" aria-expanded="true" aria-controls="treatiseAPIEndpoint">Base URL and endpoint</button></h3>
+                <h3 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIEndpoint" aria-expanded="true" aria-controls="treatiseAPIEndpoint">
+                        Base URL and endpoint
+                    </button>
+                </h3>
                 <div id="treatiseAPIEndpoint" class="accordion-collapse collapse show" data-bs-parent="#treatiseAPIAccordion">
                     <div class="accordion-body">
                         <p>Send a GET request to <code>https://&lt;phylum&gt;.treatise.geolex.org/searchAPI.php</code>, replacing <code>&lt;phylum&gt;</code> with a subsite name.</p>
-                        <p>Examples: <a href="https://brachiopod.treatise.geolex.org/searchAPI.php" target="_blank" rel="noopener noreferrer">Brachiopod API</a> and <a href="https://charophyte.treatise.geolex.org/searchAPI.php" target="_blank" rel="noopener noreferrer">Charophyte API</a>. Calling the endpoint without parameters returns the complete dataset for that subsite. All parameters are optional and may be combined.</p>
+                        <p>For example: <a href="https://brachiopod.treatise.geolex.org/searchAPI.php" target="_blank" rel="noopener noreferrer">Brachiopod API</a> or <a href="https://charophyte.treatise.geolex.org/searchAPI.php" target="_blank" rel="noopener noreferrer">Charophyte API</a>. Calling the endpoint without parameters returns the complete dataset for that subsite.</p>
+                        <p>All query parameters are optional and can be combined.</p>
                     </div>
                 </div>
             </div>
             <div class="accordion-item">
-                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIParameters" aria-expanded="false" aria-controls="treatiseAPIParameters">Query parameters</button></h3>
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIParameters" aria-expanded="false" aria-controls="treatiseAPIParameters">
+                        Query parameters
+                    </button>
+                </h3>
                 <div id="treatiseAPIParameters" class="accordion-collapse collapse" data-bs-parent="#treatiseAPIAccordion">
                     <div class="accordion-body">
-                        <div class="table-responsive"><table class="table table-striped">
-                            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
-                            <tbody>
-                                <tr><td><code>searchquery</code></td><td>String</td><td>—</td><td>Search genus names; partial matches are supported (e.g. <code>Horn</code> matches <code>Hornosaurus</code>).</td></tr>
-                                <tr><td><code>classfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by taxonomic class.</td></tr>
-                                <tr><td><code>orderfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by taxonomic order.</td></tr>
-                                <tr><td><code>subphylumfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by subphylum.</td></tr>
-                                <tr><td><code>subclassfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by subclass.</td></tr>
-                                <tr><td><code>geographyfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by geographic region (e.g. <code>USA</code>, <code>Russia</code>, <code>North America</code>).</td></tr>
-                                <tr><td><code>stagefilter</code></td><td>String</td><td><code>All</code></td><td>Filter by geological stage (e.g. <code>Holocene</code>); partial matching is not supported, so use the full stage name.</td></tr>
-                                <tr><td><code>agefilterstart</code></td><td>Number</td><td>—</td><td>Older (larger) age bound in Ma.</td></tr>
-                                <tr><td><code>agefilterend</code></td><td>Number</td><td>—</td><td>Younger (smaller) age bound in Ma.</td></tr>
-                                <tr><td><code>genusOnly</code></td><td>Boolean</td><td><code>false</code></td><td>When <code>true</code>, return only the <code>Genus</code> field.</td></tr>
-                                <tr><td><code>addSynonyms</code></td><td>Boolean</td><td><code>false</code></td><td>When <code>true</code>, also return the <code>Synonyms</code> field.</td></tr>
-                            </tbody>
-                        </table></div>
-                        <p><strong>Age filtering:</strong> A taxon's full temporal range must fall within the interval. <code>agefilterstart</code> is the larger (older) value; <code>agefilterend</code> is the smaller (younger) value.</p>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><code>searchquery</code></td><td>String</td><td>—</td><td>Search genus names; partial matches are supported (for example, <code>Horn</code> can match <code>Hornosaurus</code>).</td></tr>
+                                    <tr><td><code>classfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by taxonomic class.</td></tr>
+                                    <tr><td><code>orderfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by taxonomic order.</td></tr>
+                                    <tr><td><code>subphylumfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by subphylum.</td></tr>
+                                    <tr><td><code>subclassfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by subclass.</td></tr>
+                                    <tr><td><code>geographyfilter</code></td><td>String</td><td><code>All</code></td><td>Filter by geographic region (for example, <code>USA</code>, <code>Russia</code>, or <code>North America</code>).</td></tr>
+                                    <tr><td><code>stagefilter</code></td><td>String</td><td><code>All</code></td><td>Filter by geological stage (for example, <code>Holocene</code>). Use the full stage name; partial matching is not supported.</td></tr>
+                                    <tr><td><code>agefilterstart</code></td><td>Number</td><td>—</td><td>Older (larger) age bound in Ma.</td></tr>
+                                    <tr><td><code>agefilterend</code></td><td>Number</td><td>—</td><td>Younger (smaller) age bound in Ma.</td></tr>
+                                    <tr><td><code>genusOnly</code></td><td>Boolean</td><td><code>false</code></td><td>When <code>true</code>, return only the <code>Genus</code> field.</td></tr>
+                                    <tr><td><code>addSynonyms</code></td><td>Boolean</td><td><code>false</code></td><td>When <code>true</code>, include the <code>Synonyms</code> field in the response.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p><strong>Age filtering:</strong> Results are limited to taxa whose full temporal range falls within the specified interval. <code>agefilterstart</code> must be the larger (older) value and <code>agefilterend</code> the smaller (younger) value.</p>
                         <p><strong>String filters:</strong> Passing <code>All</code> or leaving a filter empty matches all records, including records without a value for that field.</p>
                     </div>
                 </div>
             </div>
             <div class="accordion-item">
-                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIExamples" aria-expanded="false" aria-controls="treatiseAPIExamples">Example requests</button></h3>
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIExamples" aria-expanded="false" aria-controls="treatiseAPIExamples">
+                        Example requests
+                    </button>
+                </h3>
                 <div id="treatiseAPIExamples" class="accordion-collapse collapse" data-bs-parent="#treatiseAPIAccordion">
                     <div class="accordion-body">
-                        <p>These examples use the <code>brachiopod</code> subsite:</p>
+                        <p>The examples use the <code>brachiopod</code> subsite:</p>
                         <ul>
                             <li><a href="https://brachiopod.treatise.geolex.org/searchAPI.php?searchquery=Sivorthis" target="_blank" rel="noopener noreferrer"><code>searchAPI.php?searchquery=Sivorthis</code></a> — find the genus <em>Sivorthis</em>.</li>
                             <li><a href="https://brachiopod.treatise.geolex.org/searchAPI.php?classfilter=Rhynchonellata&amp;geographyfilter=Europe" target="_blank" rel="noopener noreferrer"><code>searchAPI.php?classfilter=Rhynchonellata&amp;geographyfilter=Europe</code></a> — filter by class and geography.</li>
-                            <li><a href="https://brachiopod.treatise.geolex.org/searchAPI.php?agefilterstart=100&amp;agefilterend=66" target="_blank" rel="noopener noreferrer"><code>searchAPI.php?agefilterstart=100&amp;agefilterend=66</code></a> — filter to the 100–66 Ma interval.</li>
+                            <li><a href="https://brachiopod.treatise.geolex.org/searchAPI.php?agefilterstart=100&amp;agefilterend=66" target="_blank" rel="noopener noreferrer"><code>searchAPI.php?agefilterstart=100&amp;agefilterend=66</code></a> — restrict results to the 100–66 Ma interval.</li>
                             <li><a href="https://brachiopod.treatise.geolex.org/searchAPI.php?searchquery=Lingula&amp;genusOnly=true&amp;addSynonyms=true" target="_blank" rel="noopener noreferrer"><code>searchAPI.php?searchquery=Lingula&amp;genusOnly=true&amp;addSynonyms=true</code></a> — return genus names with populated synonym information.</li>
                         </ul>
                     </div>
                 </div>
             </div>
             <div class="accordion-item">
-                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIResponse" aria-expanded="false" aria-controls="treatiseAPIResponse">Response format and synonym fallback</button></h3>
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#treatiseAPIResponse" aria-expanded="false" aria-controls="treatiseAPIResponse">
+                        Response format and synonym fallback
+                    </button>
+                </h3>
                 <div id="treatiseAPIResponse" class="accordion-collapse collapse" data-bs-parent="#treatiseAPIAccordion">
                     <div class="accordion-body">
-                        <p>The API returns JSON with genus names as keys in <code>data</code>; each genus entry contains the available fields (or only the requested fields):</p>
+                        <p>The API returns JSON with data keyed by genus name. Each genus entry contains the available fields (or only the requested fields):</p>
                         <pre><code>{
   "data": {
     "GenusName": {
@@ -137,8 +158,9 @@
   },
   "isSynonym": false
 }</code></pre>
-                        <p><code>isSynonym</code> indicates that the API retried the search against <code>Synonyms</code> after finding no genus-name match. This fallback can help resolve legacy or alternative names.</p>
-                        <p>By default, all available columns are returned. Use <code>genusOnly=true</code> to return genus names only; combine it with <code>addSynonyms=true</code> to include synonyms.</p>
+                        <p><code>data</code> is a dictionary of genus records. <code>isSynonym</code> indicates that the API retried the search against the synonym field after finding no genus-name match.</p>
+                        <p>When a non-empty <code>searchquery</code> finds no genus-name match, the API retries the search against <code>Synonyms</code>. This fallback can help resolve legacy or alternative names.</p>
+                        <p>By default, all available columns are returned. Use <code>genusOnly=true</code> to reduce the response when only genus names are needed; combine with <code>addSynonyms=true</code> to include synonyms.</p>
                     </div>
                 </div>
             </div>

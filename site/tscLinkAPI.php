@@ -72,8 +72,10 @@ function sendDatapackToTsconline($datapack, $url, $token, $siteUrlTreatise) {
 }
 
 try {
-    $siteUrlTreatise = ucfirst(strtolower($_SERVER['SERVER_NAME']));
-    $url = "https://$siteUrlTreatise.treatise.geolex.org/searchAPI.php";
+    require_once __DIR__ . '/multiSiteHelper.php';
+    $siteName = getSiteName();
+    $siteUrlTreatise = ucfirst($siteName);
+    $url = "http://localhost/searchAPI.php?site=" . urlencode($siteName);
     $fetchDataAPIResponse = fetchDataFromApi($url);
 
     // Decode JSON response
@@ -172,6 +174,17 @@ try {
 
     try {
         $token = getenv("BEARER_TOKEN");
+        if (!$token) {
+            foreach (['/code/../.env', '/app/../.env', '/app/.env', __DIR__ . '/.env'] as $envPath) {
+                if (file_exists($envPath)) {
+                    $envVars = loadEnv($envPath);
+                    if (!empty($envVars['BEARER_TOKEN'])) {
+                        $token = $envVars['BEARER_TOKEN'];
+                        break;
+                    }
+                }
+            }
+        }
         if (!$token) {
             throw new Exception("BEARER_TOKEN not set in the .env file.");
         }

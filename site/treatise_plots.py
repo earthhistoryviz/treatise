@@ -14,16 +14,16 @@ Originally this code calculated how many fossils existed in each binning interva
 Ogg wanted us to instead use API calls similar to the home page, i left originally code just in case
 '''
 
-def connect_to_db():
+def connect_to_db(db_name='myDB'):
     return mysql.connector.connect(
         host='localhost',
         user='root',
         password='',
-        database='myDB'
+        database=db_name
     )
 
-def fetch_data():
-    conn = connect_to_db()
+def fetch_data(db_name='myDB'):
+    conn = connect_to_db(db_name)
     query = """
     SELECT beginning_date, ending_date, genus
     FROM fossil
@@ -109,7 +109,7 @@ def process_data(df):
 
     return total_genera, new_genera_grouped, extinct_genera_grouped, filtered_out
 
-def plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name=''):
+def plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name='', output_dir='.'):
     figure_padding = 10
     
     stage_ranges = {
@@ -188,7 +188,7 @@ def plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name=
     #              textcoords='offset points', arrowprops=dict(arrowstyle='->', connectionstyle='arc3,rad=-.1'),
     #              bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="b", lw=2))
     
-    fig1.savefig('total_genera.png')
+    fig1.savefig(os.path.join(output_dir, 'total_genera.png'))
     
     # Plot New Genera
     # below will be used to scale that colored portion denoting time periods
@@ -209,7 +209,7 @@ def plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name=
         ax2.add_patch(patches.Rectangle((start, stage_y_position), width, dynamic_height, color=color, alpha=0.7))
         text_x = start + width / 2
         ax2.text(text_x, stage_y_position + dynamic_height / 2, stage[0], ha='center', va='center', color='black', fontsize=12)
-    fig2.savefig('new_genera.png')
+    fig2.savefig(os.path.join(output_dir, 'new_genera.png'))
     
     # Plot Extinct Genera
     # below will be used to scale that colored portion denoting time periods
@@ -230,7 +230,7 @@ def plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name=
         ax3.add_patch(patches.Rectangle((start, stage_y_position), width, dynamic_height, color=color, alpha=0.7))
         text_x = start + width / 2
         ax3.text(text_x, stage_y_position + dynamic_height / 2, stage[0], ha='center', va='center', color='black', fontsize=12)
-    fig3.savefig('extinct_genera.png')
+    fig3.savefig(os.path.join(output_dir, 'extinct_genera.png'))
 
 def save_data_to_csv(total_genera, new_genera, extinct_genera):
     # Save Total Genera data to CSV (0 to 500)
@@ -329,10 +329,11 @@ def trim_trailing_zeros_uniform(dfs, value_cols):
     return [df.iloc[:cutoff] for df in dfs]
 
 if __name__ == "__main__":
-    df = fetch_data()
-    # pd.set_option('display.max_rows', None)
-    # pd.set_option('display.max_columns', None)
-    total_genera, new_genera, extinct_genera, filtered_out = process_dataV2(df)
     site_name = sys.argv[1] if len(sys.argv) > 1 else ''
-    plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name)
+    db_name = sys.argv[2] if len(sys.argv) > 2 else 'myDB'
+    output_dir = sys.argv[3] if len(sys.argv) > 3 else '.'
+    os.makedirs(output_dir, exist_ok=True)
+    df = fetch_data(db_name)
+    total_genera, new_genera, extinct_genera, filtered_out = process_dataV2(df)
+    plot_data(total_genera, new_genera, extinct_genera, filtered_out, site_name, output_dir)
     # save_data_to_csv(total_genera, new_genera, extinct_genera)

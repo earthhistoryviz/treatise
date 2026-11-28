@@ -1,0 +1,30 @@
+<?php
+
+$allPhylumsAvailableAndURLs = [
+    "Ammonoid" => "https://ammonoid.treatise.geolex.org",
+    "Brachiopod" => "https://brachiopod.treatise.geolex.org",
+    "Charophyte" => "https://charophyte.treatise.geolex.org",
+    "Echinoderm" => "https://echinoderm.treatise.geolex.org",
+    "Graptolite" => "https://graptolite.treatise.geolex.org",
+    "Porifera" => "https://porifera.treatise.geolex.org",
+    "Trilobite" => "https://trilobite.treatise.geolex.org",
+    "Conodonts" => "https://conodonts.treatise.geolex.org",
+    "Bivalves" => "https://bivalves.treatise.geolex.org",
+    "Bryozoa" => "https://bryozoa.treatise.geolex.org",
+    "Forams" => "https://forams.treatise.geolex.org",
+    "Arthropods" => "https://arthropods.treatise.geolex.org",
+    "Radiolaria" => "https://radiolaria.treatise.geolex.org/",
+    "Cnidaria" => "https://cnidaria.treatise.geolex.org/",
+    "Trace Fossils" => "https://tracefossils.treatise.geolex.org/",
+    "Mollusca" => "https://molluscs.treatise.geolex.org/",
+    "Other Mollusca" => "https://molluscs.treatise.geolex.org/",
+    "Cephalopoda" => "https://ammonoid.treatise.geolex.org/",
+    "Arthopoda" => "https://arthropods.treatise.geolex.org/",
+    "Chelicerata" => "https://arthropods.treatise.geolex.org/",
+    "Crustaceans" => "https://crustaceans.treatise.geolex.org/",
+    "Insects" => "https://arthropods.treatise.geolex.org/",
+    "Crinoids" => "https://echinoderm.treatise.geolex.org/",
+    "Sea Stars" => "https://echinoderm.treatise.geolex.org/",
+    "Worms" => "https://worms.treatise.geolex.org/",
+
+];

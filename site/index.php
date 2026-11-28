@@ -1,3 +1,11 @@
+<?php
+require_once __DIR__ . '/multiSiteHelper.php';
+$siteOverrideIndex = getSiteOverrideFile("OVERRIDE_index.php");
+if ($siteOverrideIndex) {
+    include($siteOverrideIndex);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,13 +35,14 @@
     if (isset($_GET["search"])) {
         $searchTerm = $_GET['search'];
         $url = "http://localhost/searchAPI.php"
-        ."?searchquery=".urlencode($_GET["search"])
-        ."&classfilter=".urlencode($_GET["classSearch"])
-        ."&orderfilter=".urlencode($_GET["orderSearch"])
-        ."&geographyfilter=".urlencode($_GET["geographySearch"])
-        ."&stagefilter=".urlencode($_GET["stageSearch"])
-        ."&agefilterstart=".$_GET["agefilterstart"]
-        ."&agefilterend=".$_GET["agefilterend"];
+        ."?site=".urlencode(getSiteName())
+        ."&searchquery=".urlencode($_GET["search"] ?? '')
+        ."&classfilter=".urlencode($_GET["classSearch"] ?? '')
+        ."&orderfilter=".urlencode($_GET["orderSearch"] ?? '')
+        ."&geographyfilter=".urlencode($_GET["geographySearch"] ?? '')
+        ."&stagefilter=".urlencode($_GET["stageSearch"] ?? '')
+        ."&agefilterstart=".urlencode($_GET["agefilterstart"] ?? '')
+        ."&agefilterend=".urlencode($_GET["agefilterend"] ?? '');
         $raw = file_get_contents($url);
         $rawResponse = json_decode($raw, true);
         $response = $rawResponse["data"];
@@ -165,7 +174,7 @@
         </div>
         <script>
           async function fetchData() {
-            const url = "https://<?= $_SERVER['HTTP_HOST'] ?>.treatise.geolex.org/searchAPI.php";
+            const url = "searchAPI.php";
             try {
               const response = await fetch(url);
               const data = (await response.json())["data"];
@@ -289,11 +298,13 @@
              */
             function versioned_image($filename)
             {
-                $file_path = __DIR__ . '/' . $filename;
+                require_once __DIR__ . '/multiSiteHelper.php';
+                $file_path = getSiteAssetPath($filename);
+                $url = getSiteAssetUrl($filename);
                 if (file_exists($file_path)) {
-                    return $filename . '?v=' . filemtime($file_path);
+                    return $url . '?v=' . filemtime($file_path);
                 }
-                return $filename;
+                return $url;
             }
               ?>
         <div class="default-images d-flex flex-column align-items-center justify-content-center">

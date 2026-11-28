@@ -21,10 +21,12 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($row = $result->fetch_assoc()) {
-    $link = $row['pdf_name'] . '#page=' . $row['page_number'];
+    require_once __DIR__ . '/multiSiteHelper.php';
+    $pdfUrl = getSiteAssetUrl($row['pdf_name']);
+    $link = $pdfUrl . '#page=' . $row['page_number'];
     echo json_encode([
         "link" => $link,
-        "url" => $row['pdf_name'],
+        "url" => $pdfUrl,
         "page" => $row['page_number']
     ]);
 } else {

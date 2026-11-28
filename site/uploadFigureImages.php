@@ -79,7 +79,8 @@
           $file_name = str_replace(' ', '_', $file["name"]);
           $file_tmp_name = $file["tmp_name"];
           $file_type = $file["type"];
-          $upload_directory = "/app/uploads/";
+          require_once __DIR__ . '/multiSiteHelper.php';
+          $upload_directory = getSiteAssetPath("uploads/", true) . '/';
           $destination = $upload_directory . $file_name;
           if (move_uploaded_file($file_tmp_name, $destination)) {
               echo "<br>File uploaded successfully. File name: " . $file_name;

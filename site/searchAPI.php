@@ -2,7 +2,8 @@
 
 include_once("SqlConnection.php");
 include_once("TimescaleLib.php");
-$timescale = parseTimescale("./uploads/default_timescale.xlsx");
+require_once __DIR__ . '/multiSiteHelper.php';
+$timescale = parseTimescale(getSiteAssetPath("uploads/default_timescale.xlsx"));
 $rawSearch = $_GET['searchquery'];
 $classfilter = $_GET['classfilter'];
 $orderfilter = $_GET['orderfilter'];

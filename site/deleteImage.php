@@ -9,7 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $genera = ltrim($_POST['genera'], "?");
     $imageName = $_POST["imageName"];
 
-    $imagePath = "/app/uploads/" . $genera . "/Figure_Caption/" . $imageName;
+    require_once __DIR__ . '/multiSiteHelper.php';
+    $imagePath = getSiteAssetPath("uploads/" . $genera . "/Figure_Caption/" . $imageName);
     echo $imagePath;
     if (file_exists($imagePath)) {
         if (unlink($imagePath)) {

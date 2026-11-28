@@ -1,14 +1,30 @@
 <?php
 include_once("navBar.php");
 include_once("TimescaleLib.php");
+require_once __DIR__ . '/multiSiteHelper.php';
+
+// 1. If an explicit override file exists for this site, use it
+$siteOverrideSearch = getSiteOverrideFile("generalSearchBar.php");
+if ($siteOverrideSearch) {
+    include($siteOverrideSearch);
+    return;
+}
+
+// 2. If the current site is the root portal 'treatise', use the portal search bar
+$siteName = getSiteName();
+if ($siteName === 'treatise') {
+    $portalSearch = __DIR__ . '/multi-site/treatise/generalSearchBar.php';
+    if (file_exists($portalSearch)) {
+        include($portalSearch);
+        return;
+    }
+}
+
+// 3. Otherwise, render the subsite search bar
 include_once("SqlConnection.php");
 
-// Get the genus name from the server domain
-$siteGenus = ucfirst(strtolower($_SERVER['SERVER_NAME']));
-// Remove any domain suffix if needed (e.g., "brachiopod.treatise.geolex.org" -> "brachiopod")
-$siteGenus = explode('.', $siteGenus)[0];
-
-$stages = parseTimescale("./uploads/default_timescale.xlsx");
+$siteGenus = ucfirst(strtolower($siteName));
+$stages = parseTimescale(getSiteAssetPath("uploads/default_timescale.xlsx"));
 $periods = [];
 foreach ($stages as $stage) {
     $period = $stage['period'];
@@ -40,17 +56,21 @@ foreach ($stages as $stage) {
 
 $classesWithOrders = [];
 $allOrders = [];
-$sqlClassesOrders = "SELECT DISTINCT Class, `Order` FROM fossil WHERE `Order` IS NOT NULL AND `Order` != '' AND `Order` != 'None'";
-$resultClassesOrders = $conn->query($sqlClassesOrders);
-while ($row = $resultClassesOrders->fetch_assoc()) {
-    $class = $row["Class"];
-    $order = $row["Order"];
-    if (!isset($classesWithOrders[$class])) {
-        $classesWithOrders[$class] = [];
-    }
-    $classesWithOrders[$class][] = $order;
-    if (!in_array($order, $allOrders)) {
-        $allOrders[] = $order;
+if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
+    $sqlClassesOrders = "SELECT DISTINCT Class, `Order` FROM fossil WHERE `Order` IS NOT NULL AND `Order` != '' AND `Order` != 'None'";
+    $resultClassesOrders = $conn->query($sqlClassesOrders);
+    if ($resultClassesOrders) {
+        while ($row = $resultClassesOrders->fetch_assoc()) {
+            $class = $row["Class"];
+            $order = $row["Order"];
+            if (!isset($classesWithOrders[$class])) {
+                $classesWithOrders[$class] = [];
+            }
+            $classesWithOrders[$class][] = $order;
+            if (!in_array($order, $allOrders)) {
+                $allOrders[] = $order;
+            }
+        }
     }
 }
 sort($allOrders);
@@ -72,7 +92,7 @@ sort($allOrders);
 						name="search"
 						placeholder="Search Genus Name..."
 						value="<?php if (isset($_GET['search'])) {
-						    echo $_GET['search'];
+						    echo htmlspecialchars($_GET['search']);
 						} ?>">
 
 					<button id="submitbtn" value="filter" type="submit" class="btn btn-primary mb-2">Submit</button>
@@ -156,7 +176,7 @@ sort($allOrders);
 	<?php endif; ?>
 
 	<div id="image-container" style="text-align: center; margin-top: 5px;">
-		<img src="./logo.png" style="width: 300px;">
+		<img src="<?= getSiteAssetUrl('logo.png') ?>" style="width: 300px;">
 	</div>
 
 	<script>
@@ -170,17 +190,17 @@ sort($allOrders);
 			if (chosen == "Date Range") {
 				var rangeHTML = 
 				"Beginning Date: <input id='begDate' type='number' step='0.01' style='width: 90px' class='form-control' name='agefilterstart' min='0' value='<?php if (isset($_GET['agefilterstart'])) {
-				    echo $_GET['agefilterstart'];
+				    echo htmlspecialchars($_GET['agefilterstart']);
 				} ?>'> \
 				Ending Date: <input id='endDate' type='number' style='width: 90px' class='form-control' name='agefilterend' min='0' value='<?php if (isset($_GET['agefilterend'])) {
-				    echo $_GET['agefilterend'];
+				    echo htmlspecialchars($_GET['agefilterend']);
 				} ?>'> \
 				<input id='selectPeriod' name='filterperiod' type='hidden' value='All'>";
 				searchForm.innerHTML = rangeHTML;
 			} else if (chosen == "Date") {
 				var dateHTML = 
 				"Enter Date: <input id='begDate' type='number' step='0.01' class='form-control' style='width: 90px' name='agefilterstart' min='0' value='<?php if (isset($_GET['agefilterstart'])) {
-				    echo $_GET['agefilterstart'];
+				    echo htmlspecialchars($_GET['agefilterstart']);
 				} ?>'> \
 				<input id='selectPeriod' name='filterperiod' type='hidden' value='All'>";
 				searchForm.innerHTML = dateHTML;
@@ -237,7 +257,7 @@ sort($allOrders);
 				let stages = periods[chosen]["stages"];         
 				for (const [key, value] of Object.entries(stages)) {
 					var cur_stage = key;                                           
-					const stageSelected = !!(cur_stage.toLowerCase().trim() === "<?=$_GET["filterstage"]?>".toLowerCase().trim());
+					const stageSelected = !!(cur_stage.toLowerCase().trim() === "<?= isset($_GET["filterstage"]) ? htmlspecialchars($_GET["filterstage"]) : "" ?>".toLowerCase().trim());
 					stageHTML += "<option value='" + cur_stage + "'"
 					+ (stageSelected ? ' selected' : '') 
 					+ ">" 

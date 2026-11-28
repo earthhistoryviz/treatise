@@ -105,9 +105,8 @@ body {
 }
 
 .editable-text[contenteditable="true"] {
-  border: 1px solid red;
+  border: 1px solid orange;
   background-color: white;
-  min-width: 100px;
 }
 
 .cards {
@@ -179,12 +178,25 @@ body {
   color: #ffffff;
 }
 
+.phlyum-container {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  flex-grow: 1;
+}
+
 h1, h2, h3, h4{
   margin-bottom: 0px;
 }
 
 .region-name {
   margin: 0px;
+}
+
+.region-name > a,
+.region-name > a:visited {
+  color: orange;
+  text-decoration: none;
 }
 
 p {

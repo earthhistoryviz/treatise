@@ -121,7 +121,7 @@
                 'Order' => 'orderfilter'
             ];
             $filterType = $filterMap[$selectedGroupingType] ?? 'classfilter';
-            $apiUrl = "http://localhost/searchAPI.php?$filterType=" . urlencode($currentGrouping);
+            $apiUrl = "http://localhost/searchAPI.php?site=" . urlencode(getSiteName()) . "&$filterType=" . urlencode($currentGrouping);
             $response = file_get_contents($apiUrl);
             $data = json_decode($response, true)["data"];
 

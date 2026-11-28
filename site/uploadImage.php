@@ -39,7 +39,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["image"])) {
         exit;
     }
 
-    $baseUploadDirectory = "/app/uploads/";
+    require_once __DIR__ . '/multiSiteHelper.php';
+    $baseUploadDirectory = getSiteAssetPath("uploads/", true) . '/';
     $uploadDirectory = $baseUploadDirectory . $genera . "/" . $type . "/";
     if (!makeUploadDir($uploadDirectory)) {
         echo "An error occurred while creating the upload directory.";

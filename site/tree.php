@@ -29,7 +29,7 @@
     ?>
 
     <div class="map-container">
-      <img src="treatise_tree_10_24_2025.png" alt="" width="1302" height="1642" usemap="#Map" id="treeImage"/>
+      <img src="<?= getSiteAssetUrl('treatise_tree_10_24_2025.png') ?>" alt="" width="1302" height="1642" usemap="#Map" id="treeImage"/>
       <div id="hoverBox" class="highlight"></div>
     </div>
 
