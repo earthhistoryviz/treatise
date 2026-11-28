@@ -161,8 +161,8 @@
                 $beginning_date = $entry['beginning_date'];
                 $ending_date = $entry['ending_date'];
 
-                // Create time blocks dynamically based on data range
-                $timeBlocks = range(ceil($max_date / 5) * 5, 0, -5);
+                // Create time blocks dynamically based on data range (1 Ma bins)
+                $timeBlocks = range(ceil($max_date), 0, -1);
 
                 foreach ($timeBlocks as $time) {
                     // Initialize counts array if not already set
@@ -176,11 +176,11 @@
                         $counts[$time][$grouping]['Total']++;
                     }
                     // Count New Genera in the Time Block
-                    if ($beginning_date >= $time && $beginning_date < $time + 5) {
+                    if ($beginning_date >= $time && $beginning_date < $time + 1) {
                         $counts[$time][$grouping]['New']++;
                     }
                     // Count Extinct Genera in the Time Block
-                    if ($ending_date > 0 && $ending_date >= $time && $ending_date < $time + 5) {
+                    if ($ending_date > 0 && $ending_date >= $time && $ending_date < $time + 1) {
                         $counts[$time][$grouping]['Extinct']++;
                     }
                 }

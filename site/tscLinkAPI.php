@@ -105,9 +105,9 @@ try {
     }
 
     $counts = [];
-    $timeBlocks = range(0, ceil($max_date / 5) * 5, 5);
+    $timeBlocks = range(0, ceil($max_date), 1);
 
-    // Process time blocks
+    // Process time blocks (1 Ma bins)
     foreach ($processedData as $entry) {
         $beginning_date = $entry['beginning_date'];
         $ending_date = $entry['ending_date'];
@@ -121,11 +121,11 @@ try {
                 $counts[$time]['Total']++;
             }
 
-            if ($beginning_date >= $time && $beginning_date < $time + 5) {
+            if ($beginning_date >= $time && $beginning_date < $time + 1) {
                 $counts[$time]['New']++;
             }
 
-            if ($ending_date > 0 && $ending_date >= $time && $ending_date < $time + 5) {
+            if ($ending_date > 0 && $ending_date >= $time && $ending_date < $time + 1) {
                 $counts[$time]['Extinct']++;
             }
         }
@@ -195,7 +195,7 @@ try {
         throw new Exception("Bearer token is not set in the environment.");
     }
 
-    $oldestTime = ceil($max_date / 5) * 5; // Round up to the nearest 5 for MA
+    $oldestTime = ceil($max_date);
     $recentTime = null;
     foreach ($timeBlocks as $time) {
         if (isset($counts[$time]) && $counts[$time]['Total'] > 0) {
