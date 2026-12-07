@@ -28,6 +28,22 @@
       display: flex;
       flex-direction: row;
     }
+        #link-preview {
+      position: fixed;
+      z-index: 9999;
+      display: none;
+      max-width: 340px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.25);
+      pointer-events: none;
+      font-size: 0.85em;
+      text-align: left;
+    }
+    #link-preview img { display: block; max-width: 100%; max-height: 260px; margin: 0 auto; }
+    #link-preview .lp-text { margin-top: 6px; color: #333; }
 
     </style>
 </head>
@@ -157,13 +173,13 @@
             <div id="Genus" class="horiz" style="text-align: left;">
               <b>&nbsp;&nbsp;&nbsp;&nbsp;Formal Genus Name and Reference: &nbsp;</b>
               <div id="Genus" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Formal_genus_name_and_reference"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Formal_genus_name_and_reference"])) ?>
               </div>
             </div>
             <div id="Type_species" class="horiz" style="text-align: left;">
               <b>&nbsp;&nbsp;&nbsp;&nbsp;Type Species: &nbsp;</b>
               <div id="Type_species" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Type_species"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Type_species"])) ?>
               </div>
               <br><br>
             </div>
@@ -178,29 +194,49 @@
                 <button type="submit" class="btn btn-success">Upload Fossil Image</button>
               </form> <?php
             }?>
+                        <?php $figureLinks = figureLinks($fossilData["figure_link"] ?? ""); ?>
             <b class="green-text">(Click to enlarge in a new window)</b>
             <div id="Figure_Image" class="horiz">
               <div id="Figure_Image"> 
                 <?= displayImage("Figure_Caption", $genera)?>
+                <?php
+                // No file saved on the server for this genus: show the picture straight from its figure link
+                if (!hasLocalImages("Figure_Caption", $genera)) {
+                  foreach ($figureLinks as $link) {
+                    $safeLink = htmlspecialchars($link);
+                    echo '<a href="' . $safeLink . '" target="_blank"><img style="max-width: 200px; max-height: 200px;" src="' . $safeLink . '" alt="Fossil Image"></a> ';
+                  }
+                }
+                ?>
               </div>
             </div>
             <div id="Figure_captions" class="horiz" style="text-align: left;">
                 <div id="Figure_captions" class="editable-text">
-                  <?= eliminateParagraphs($fossilData["Figure_captions"]) ?>
+                  <?= linkify(eliminateParagraphs($fossilData["Figure_captions"])) ?>
                 </div>
             </div>
+            <?php if (!empty($figureLinks)): ?>
+            <div id="Figure_links" class="horiz" style="text-align: left;">
+              <b>Figure link:&nbsp;</b>
+              <div>
+                <?php foreach ($figureLinks as $link): ?>
+                  <?= linkify(htmlspecialchars($link)) ?><br>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <?php endif; ?>
             <br><br>
             <h2 class="small-header">Synonyms</h2>
             <div id="Synonyms" class="horiz" style="text-align: left;">
               <div id="Synonyms" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Synonyms"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Synonyms"])) ?>
               </div>
             </div>
             <br><br>
             <h2 class="small-header">Geographic Distribution</h2>
             <div id="Geography" class="horiz" style="text-align: left;">
               <div id="Geography" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Geography"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Geography"])) ?>
               </div>
               <br><br>
             </div>
@@ -257,7 +293,7 @@
             <h2 class="small-header">Description</h2>
             <div id="Distinguishing_characteristics" class="horiz" style="text-align: left;">
               <div id="Distinguishing_characteristics" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Distinguishing_characteristics"]) ?>
+                <?= nl2br(linkify(trim(eliminateParagraphs($fossilData["Distinguishing_characteristics"])))) ?>
               </div>
               <br><br>
             </div>
@@ -265,14 +301,14 @@
             <h2 class="small-header">References</h2>
             <div id="Reference_information" class="horiz" style="text-align: left;">
               <div id="Reference_information" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Reference_information"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Reference_information"])) ?>
               </div>
             </div>
             <br><br>
             <h2 class="small-header">Museum or Author Information</h2>
             <div id="Museum_or_author_information" class="horiz" style="text-align: left;">
               <div id="Museum_or_author_information" class="editable-text">
-                <?= eliminateParagraphs($fossilData["Museum_or_author_information"]) ?>
+                <?= linkify(eliminateParagraphs($fossilData["Museum_or_author_information"])) ?>
               </div>
             </div>
           </div>
@@ -324,7 +360,22 @@ function eliminateParagraphs($str) {
     }
     return $str;
 }
+function linkify($str) {
+  return preg_replace(
+      '/(https?:\/\/[^\s\]\)>"]+)/',
+      '<a class="hover-link" href="$1" target="_blank" rel="noopener">$1</a>',
+      $str
+  );
+}
+// URLs in the figure_link column are wrapped in ( ) or { } (same format uploadExcelFile.php reads)
+function figureLinks($raw) {
+  preg_match_all('/[\(\{](https?:\/\/[^\)\}]+)[\)\}]/', (string)$raw, $matches);
+  return $matches[1];
+}
 
+function hasLocalImages($type, $genera) {
+  return !empty(glob(rtrim(getSiteAssetPath("uploads/$genera/$type"), "/") . "/*.{jpg,png,gif}", GLOB_BRACE));
+}
 function displayImage($type, $genera) {
   global $auth;
 
@@ -452,5 +503,90 @@ function displayImage($type, $genera) {
       });
     </script> <?php
   } ?>
+  <div id="link-preview"></div>
+<script>
+(function () {
+  const box = document.getElementById('link-preview');
+  const cache = {};
+  let current = null;
+
+  function thumbUrl(href) {
+    return href.replace(/\/\d+px-([^\/]+)$/, '/330px-$1');
+  }
+
+  function loadPreview(href) {
+    if (cache[href]) return cache[href];
+    let p;
+    if (/\.(jpe?g|png|gif|webp|svg)(\?.*)?$/i.test(href)) {
+      p = Promise.resolve({ img: thumbUrl(href) });
+    } else {
+      const m = href.match(/^https?:\/\/([a-z-]+)\.wikipedia\.org\/wiki\/([^#?]+)/i);
+      if (!m) {
+        p = Promise.resolve(null);
+      } else {
+        p = fetch('https://' + m[1] + '.wikipedia.org/api/rest_v1/page/summary/' + m[2])
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return null;
+            return {
+              img: d.thumbnail ? d.thumbnail.source : null,
+              text: d.extract ? d.extract.slice(0, 160) + (d.extract.length > 160 ? '…' : '') : null
+            };
+          })
+          .catch(function () { return null; });
+      }
+    }
+    cache[href] = p;
+    return p;
+  }
+
+  function place(e) {
+    const pad = 16;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    const w = box.offsetWidth, h = box.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
+    box.style.left = Math.max(8, x) + 'px';
+    box.style.top = Math.max(8, y) + 'px';
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    const a = e.target.closest && e.target.closest('a.hover-link');
+    if (!a) return;
+    const href = a.href;
+    current = href;
+    loadPreview(href).then(function (data) {
+      if (current !== href || !data) return;
+      box.textContent = '';
+      if (data.img) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.onload = function () { place(e); };
+        img.src = data.img;
+        box.appendChild(img);
+      }
+      if (data.text) {
+        const t = document.createElement('div');
+        t.className = 'lp-text';
+        t.textContent = data.text;
+        box.appendChild(t);
+      }
+      box.style.display = 'block';
+      place(e);
+    });
+  });
+
+  document.addEventListener('mousemove', function (e) {
+    if (box.style.display === 'block') place(e);
+  });
+
+  document.addEventListener('mouseout', function (e) {
+    const a = e.target.closest && e.target.closest('a.hover-link');
+    if (!a) return;
+    current = null;
+    box.style.display = 'none';
+  });
+})();
+</script>
 </body>
 </html>
