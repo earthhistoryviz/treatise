@@ -373,16 +373,21 @@ function figureLinks($raw) {
   return $matches[1];
 }
 
+// Saved images that are real pictures. Skips files that are actually error text
+// (e.g. Wikimedia's "please set a user-agent" reply saved as .jpg), so the page
+// falls back to the figure link instead of showing a broken image.
+function localImageFiles($type, $genera) {
+  $files = glob(rtrim(getSiteAssetPath("uploads/$genera/$type"), "/") . "/*.{jpg,png,gif,JPG,PNG,GIF}", GLOB_BRACE) ?: [];
+  return array_values(array_filter($files, fn($f) => @getimagesize($f) !== false));
+}
 function hasLocalImages($type, $genera) {
-  return !empty(glob(rtrim(getSiteAssetPath("uploads/$genera/$type"), "/") . "/*.{jpg,png,gif}", GLOB_BRACE));
+  return !empty(localImageFiles($type, $genera));
 }
 function displayImage($type, $genera) {
   global $auth;
 
   require_once __DIR__ . '/multiSiteHelper.php';
-  $directoryPath = getSiteAssetPath("uploads/$genera/$type");
-  $imagePattern = $directoryPath . "/*.{jpg,png,gif,JPG,PNG,GIF}";
-  $images = glob($imagePattern, GLOB_BRACE);
+  $images = localImageFiles($type, $genera);
   if (!empty($images)) {
     echo '<br>';
     foreach ($images as $imagePath) {
