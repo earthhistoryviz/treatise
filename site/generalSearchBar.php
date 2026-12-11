@@ -82,6 +82,8 @@ sort($allOrders);
 		  <div class="title-section text-center mb-4">
 				<?php include_once("multiSiteHelper.php"); if (getSiteName() === 'vertebrate'): ?>
                 <h2>Welcome to the Site on Vertebrate Paleontology!</h2>
+				<?php elseif (getSiteName() === 'amphibia'): ?>
+                <h2>Welcome to the Amphibians &amp; Early Tetrapods subsite on Vertebrate Paleontology!</h2>
                 <?php else: ?>
                 <h2>Welcome to the <strong><?= htmlspecialchars($siteGenus) ?></strong> subsite on Invertebrate Paleontology!</h2>
                 <?php endif; ?>

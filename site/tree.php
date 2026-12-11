@@ -28,7 +28,7 @@
     include_once("navBar.php");
     ?>
 
-    <?php include_once("multiSiteHelper.php"); if (getSiteName() === 'vertebrate'): include "treeVertebrate.php"; else: ?>
+    <?php include_once("multiSiteHelper.php"); if (in_array(getSiteName(), ['vertebrate', 'amphibia'])): include "treeVertebrate.php"; else: ?>
 
     <div class="map-container">
       <img src="<?= getSiteAssetUrl('treatise_tree_10_24_2025.png') ?>" alt="" width="1302" height="1642" usemap="#Map" id="treeImage"/>
