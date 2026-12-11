@@ -80,7 +80,11 @@ sort($allOrders);
 	<div class="row justify-content-center">
     	<div class="col-md-8">
 		  <div class="title-section text-center mb-4">
-				<h2>Welcome to the <strong><?= htmlspecialchars($siteGenus) ?></strong> subsite on Invertebrate Paleontology!</h2>
+				<?php include_once("multiSiteHelper.php"); if (getSiteName() === 'vertebrate'): ?>
+                <h2>Welcome to the Site on Vertebrate Paleontology!</h2>
+                <?php else: ?>
+                <h2>Welcome to the <strong><?= htmlspecialchars($siteGenus) ?></strong> subsite on Invertebrate Paleontology!</h2>
+                <?php endif; ?>
         <p>Please enter a genera name to retrieve more information.</p>
       </div>
 			<form id='form' action="index.php" method="GET" class="form-inline">
