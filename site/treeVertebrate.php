@@ -15,7 +15,7 @@ include_once("multiSiteHelper.php");
     <map name="Map">
       <area shape="rect" coords="31,670,190,710" href="https://vertebrate.treatise.geolex.org/" alt="Vertebrates" title="Vertebrates" data-coords="31,670,190,710">
       <area shape="rect" coords="442,173,566,213" href="https://vertebrate.treatise.geolex.org/" alt="FISHES" title="FISHES" data-coords="442,173,566,213">
-      <area shape="rect" coords="442,403,795,443" href="https://vertebrate.treatise.geolex.org/" alt="AMPHIBIANS &amp; EARLY TETRAPODS" title="AMPHIBIANS &amp; EARLY TETRAPODS" data-coords="442,403,795,443">
+      <area shape="rect" coords="442,403,795,443" href="https://amphibia.treatise.geolex.org/" alt="AMPHIBIANS &amp; EARLY TETRAPODS" title="AMPHIBIANS &amp; EARLY TETRAPODS" data-coords="442,403,795,443">
       <area shape="rect" coords="442,703,586,743" href="https://vertebrate.treatise.geolex.org/" alt="REPTILES" title="REPTILES" data-coords="442,703,586,743">
       <area shape="rect" coords="442,1583,709,1623" href="https://vertebrate.treatise.geolex.org/" alt="MAMMALS &amp; RELATIVES" title="MAMMALS &amp; RELATIVES" data-coords="442,1583,709,1623">
       <area shape="rect" coords="848,313,1094,353" href="https://vertebrate.treatise.geolex.org/" alt="LOBE-FINNED FISHES" title="LOBE-FINNED FISHES" data-coords="848,313,1094,353">
