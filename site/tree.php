@@ -28,6 +28,8 @@
     include_once("navBar.php");
     ?>
 
+    <?php include_once("multiSiteHelper.php"); if (getSiteName() === 'vertebrate'): include "treeVertebrate.php"; else: ?>
+
     <div class="map-container">
       <img src="<?= getSiteAssetUrl('treatise_tree_10_24_2025.png') ?>" alt="" width="1302" height="1642" usemap="#Map" id="treeImage"/>
       <div id="hoverBox" class="highlight"></div>
@@ -46,6 +48,8 @@
       <area shape="rect" coords="849,1570,1001,1608" href="https://conodonts.treatise.geolex.org/" data-coords="849,1570,1001,1608">
       <area shape="rect" coords="31,804,197,842" href="https://treatise.geolex.org/" data-coords="31,804,197,842">
     </map>
+    
+    <?php endif; ?>
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {
